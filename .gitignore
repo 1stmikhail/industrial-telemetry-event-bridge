@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & local secrets
+.env
+.env.local
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Node (in case tooling is added)
+node_modules/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

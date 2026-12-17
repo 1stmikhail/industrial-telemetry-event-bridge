@@ -1,0 +1,47 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: telemetry-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  bridge:
+    build: .
+    container_name: telemetry-bridge-api
+    depends_on:
+      - mosquitto
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      MQTT_TOPIC: factory/+/+/telemetry
+      DB_PATH: /data/telemetry.db
+      TEMP_WARNING_C: "75.0"
+      TEMP_CRITICAL_C: "85.0"
+      PRESSURE_WARNING_BAR: "7.5"
+      PRESSURE_CRITICAL_BAR: "8.5"
+      RPM_CRITICAL: "4500.0"
+    ports:
+      - "8000:8000"
+    volumes:
+      - telemetry_data:/data
+    restart: unless-stopped
+
+  simulator:
+    build: .
+    container_name: telemetry-simulator
+    depends_on:
+      - mosquitto
+      - bridge
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      PUBLISH_INTERVAL_SECONDS: "3.0"
+      ANOMALY_PROBABILITY: "0.15"
+    command: ["python", "-m", "simulator.publisher"]
+    restart: unless-stopped
+
+volumes:
+  telemetry_data:
